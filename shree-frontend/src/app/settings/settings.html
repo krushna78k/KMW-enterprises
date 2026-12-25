@@ -1,0 +1,72 @@
+<div class="settings-page">
+  <header class="page-header">
+    <div>
+      <h1>दुकान सेटिंग्स</h1>
+      <p>दुकानाचे नाव, बिलिंग प्रिफिक्स आणि कमी स्टॉक मर्यादा व्यवस्थापित करा.</p>
+    </div>
+
+    <button type="button" class="btn-secondary" (click)="loadSettings()" [disabled]="isLoading()">
+      {{ isLoading() ? 'लोड होत आहे...' : 'रीफ्रेश' }}
+    </button>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="success-banner" role="status">
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  <div class="settings-card">
+    <form (ngSubmit)="saveSettings()" class="settings-form">
+      <div class="form-row">
+        <label>
+          <span>दुकानाचे नाव *</span>
+          <input type="text" name="shopName" [(ngModel)]="formData.shopName" required />
+        </label>
+        <label>
+          <span>मालकाचे नाव</span>
+          <input type="text" name="ownerName" [(ngModel)]="formData.ownerName" />
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>
+          <span>मोबाईल क्र.</span>
+          <input type="text" name="phoneNumber" [(ngModel)]="formData.phoneNumber" />
+        </label>
+        <label>
+          <span>GST क्रमांक</span>
+          <input type="text" name="gstNumber" [(ngModel)]="formData.gstNumber" />
+        </label>
+      </div>
+
+      <label>
+        <span>दुकानाचा पत्ता</span>
+        <input type="text" name="address" [(ngModel)]="formData.address" />
+      </label>
+
+      <div class="form-row">
+        <label>
+          <span>कमी स्टॉक सूचना मर्यादा (नग)</span>
+          <input type="number" name="lowStockThreshold" [(ngModel)]="formData.lowStockThreshold" min="1" required />
+        </label>
+        <label>
+          <span>बिल क्रमांक प्रिफिक्स</span>
+          <input type="text" name="invoicePrefix" [(ngModel)]="formData.invoicePrefix" required />
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="isSaving()">
+          {{ isSaving() ? 'जतन होत आहे...' : 'सेटिंग्स जतन करा' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,140 @@
+<aside class="sidebar" [class.collapsed]="isCollapsed()">
+  <div class="sidebar-header">
+    <div class="brand-row">
+      <img src="/shree-logo.png" alt="Kamble Mens Wear लोगो" width="40" height="40" class="logo" />
+      @if (!isCollapsed()) {
+        <div class="brand-text">
+          <h2>KMW</h2>
+          <p class="subtitle">॥ श्री जोतिबा प्रसन्न ॥ </p>
+        </div>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="toggle-btn"
+      (click)="toggleSidebar()"
+      [attr.aria-expanded]="!isCollapsed()"
+      aria-label="साइडबार लपवा किंवा दाखवा"
+      title="साइडबार लपवा / दाखवा"
+    >
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        @if (isCollapsed()) {
+          <polyline points="9 18 15 12 9 6" />
+        } @else {
+          <polyline points="15 18 9 12 15 6" />
+        }
+      </svg>
+    </button>
+  </div>
+
+  <div class="nav-section-label">
+    @if (!isCollapsed()) {
+      <span>मुख्य मेनू</span>
+    }
+  </div>
+
+  <nav aria-label="मुख्य मेनू">
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      title="डॅशबोर्ड"
+    >
+      <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="9" rx="1.5" />
+        <rect x="14" y="3" width="7" height="5" rx="1.5" />
+        <rect x="14" y="12" width="7" height="9" rx="1.5" />
+        <rect x="3" y="16" width="7" height="5" rx="1.5" />
+      </svg>
+      @if (!isCollapsed()) {
+        <span>डॅशबोर्ड</span>
+      }
+    </a>
+
+    <a routerLink="/products" routerLinkActive="active" title="वस्त्रे / उत्पादने">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
+      </svg>
+      @if (!isCollapsed()) {
+        <span>वस्त्रे / उत्पादने</span>
+      }
+    </a>
+
+    <a routerLink="/purchases" routerLinkActive="active" title="खरेदी">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="8" cy="21" r="1" />
+        <circle cx="19" cy="21" r="1" />
+        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+      </svg>
+      @if (!isCollapsed()) {
+        <span>खरेदी</span>
+      }
+    </a>
+
+    <a routerLink="/billing" routerLinkActive="active" title="बिलिंग">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+        <path d="M8 7h8" />
+        <path d="M8 11h8" />
+        <path d="M8 15h5" />
+      </svg>
+      @if (!isCollapsed()) {
+        <span>बिलिंग</span>
+      }
+    </a>
+
+    <a routerLink="/customers" routerLinkActive="active" title="ग्राहक">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+      @if (!isCollapsed()) {
+        <span>ग्राहक</span>
+      }
+    </a>
+
+    <a routerLink="/reports" routerLinkActive="active" title="रिपोर्ट्स">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 3v18h18" />
+        <path d="M18 17V9" />
+        <path d="M13 17V5" />
+        <path d="M8 17v-3" />
+      </svg>
+      @if (!isCollapsed()) {
+        <span>रिपोर्ट्स</span>
+      }
+    </a>
+
+    <a routerLink="/employees" routerLinkActive="active" title="कर्मचारी">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="7" width="20" height="14" rx="2" />
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+      </svg>
+      @if (!isCollapsed()) {
+        <span>कर्मचारी</span>
+      }
+    </a>
+
+    <a routerLink="/settings" routerLinkActive="active" title="सेटिंग्स">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+      </svg>
+      @if (!isCollapsed()) {
+        <span>सेटिंग्स</span>
+      }
+    </a>
+  </nav>
+
+  @if (!isCollapsed()) {
+    <div class="sidebar-footer">
+      <div class="footer-badge">
+        <span class="status-dot"></span>
+        <span>शुभ लाभ • Retail POS</span>
+      </div>
+    </div>
+  }
+</aside>

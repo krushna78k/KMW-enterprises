@@ -1,0 +1,168 @@
+<div class="products-page">
+  <header class="page-header">
+    <div>
+      <h1>वस्त्रे व उत्पादने</h1>
+      <p>डेटाबेसमधील सर्व उत्पादनांचा अद्ययावत साठा.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-secondary" (click)="loadProducts()" [disabled]="isLoading()">
+        {{ isLoading() ? 'लोड होत आहे...' : 'रीफ्रेश' }}
+      </button>
+      <button type="button" class="btn-primary" (click)="openAddModal()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="M12 5v14" />
+        </svg>
+        <span>नवीन उत्पादन जोडा</span>
+      </button>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="loadProducts()">पुन्हा प्रयत्न करा</button>
+    </div>
+  }
+
+  <section class="toolbar" aria-label="शोध आणि फिल्टर">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        placeholder="उत्पादन, ब्रँड, श्रेणी किंवा आयडी शोधा..."
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+        aria-label="उत्पादन, ब्रँड, श्रेणी किंवा आयडी शोधा"
+      />
+    </div>
+
+    <div class="filter-pills" role="group" aria-label="श्रेणीनुसार निवडा">
+      @for (cat of categories(); track cat) {
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="selectedCategory() === cat"
+          (click)="setCategory(cat)"
+        >
+          {{ cat }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>आयडी</th>
+            <th>उत्पादनाचे नाव</th>
+            <th>श्रेणी</th>
+            <th>ब्रँड</th>
+            <th>खरेदी किंमत</th>
+            <th>विक्री किंमत</th>
+            <th>स्टॉक</th>
+            <th>कृती</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (isLoading() && items().length === 0) {
+            <tr>
+              <td colspan="8" class="empty-state">डेटा लोड होत आहे...</td>
+            </tr>
+          } @else {
+            @for (item of filteredItems(); track item.productId) {
+              <tr>
+                <td class="sku">#PRD-{{ item.productId }}</td>
+                <td class="product-name">{{ item.productName }}</td>
+                <td><span class="category-pill">{{ item.animalCategory || '—' }}</span></td>
+                <td>{{ item.brandName || '—' }}</td>
+                <td class="price">₹{{ item.purchasePrice }}</td>
+                <td class="price selling">₹{{ item.sellingPrice }}</td>
+                <td>
+                  <span class="stock-badge" [class.low]="item.quantity < 10">
+                    {{ item.quantity }} नग
+                  </span>
+                </td>
+                <td class="row-actions">
+                  <button type="button" class="action-btn" (click)="openEditModal(item)">संपादन</button>
+                  <button type="button" class="action-btn danger" (click)="deleteProduct(item)">हटवा</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-state">
+                  निवडलेल्या शोधासाठी कोणतेही उत्पादन आढळले नाही.
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (isModalOpen()) {
+    <div class="modal-backdrop" (mousedown)="onBackdropMouseDown($event)">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>{{ editingProductId() === null ? 'नवीन उत्पादन जोडा' : 'उत्पादन संपादित करा' }}</h2>
+          <button type="button" class="close-btn" (click)="closeModal()" aria-label="बंद करा">✕</button>
+        </div>
+
+        <form (ngSubmit)="saveProduct()" class="modal-form">
+          @if (modalError()) {
+            <div class="error-banner" role="alert">
+              <span>{{ modalError() }}</span>
+            </div>
+          }
+
+          <label>
+            <span>उत्पादनाचे नाव *</span>
+            <input type="text" name="productName" [(ngModel)]="formData.productName" required />
+          </label>
+
+          <div class="form-row">
+            <label>
+              <span>श्रेणी</span>
+              <input type="text" name="animalCategory" [(ngModel)]="formData.animalCategory" />
+            </label>
+            <label>
+              <span>ब्रँड</span>
+              <input type="text" name="brandName" [(ngModel)]="formData.brandName" />
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label>
+              <span>खरेदी किंमत (₹) *</span>
+              <input type="number" name="purchasePrice" [(ngModel)]="formData.purchasePrice" min="0.01" step="0.01" required />
+            </label>
+            <label>
+              <span>विक्री किंमत (₹) *</span>
+              <input type="number" name="sellingPrice" [(ngModel)]="formData.sellingPrice" min="0.01" step="0.01" required />
+            </label>
+          </div>
+
+          <label>
+            <span>स्टॉक (नग) *</span>
+            <input type="number" name="quantity" [(ngModel)]="formData.quantity" min="0" required />
+          </label>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeModal()">रद्द करा</button>
+            <button type="submit" class="btn-primary" [disabled]="isSaving()">
+              {{ isSaving() ? 'जतन होत आहे...' : 'जतन करा' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

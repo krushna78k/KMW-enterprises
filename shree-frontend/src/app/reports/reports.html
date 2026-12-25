@@ -1,0 +1,109 @@
+<div class="reports-page">
+  <header class="page-header">
+    <div>
+      <h1>व्यवसाय रिपोर्ट्स</h1>
+      <p>विक्री, खरेदी, नफा आणि साठा विश्लेषणाचा संपूर्ण अहवाल.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-secondary" (click)="loadReports()" [disabled]="isLoading()">
+        {{ isLoading() ? 'लोड होत आहे...' : 'रीफ्रेश' }}
+      </button>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="loadReports()">पुन्हा प्रयत्न करा</button>
+    </div>
+  }
+
+  <section class="kpi-grid" aria-label="आर्थिक आकडेवारी">
+    <article class="kpi-card">
+      <span class="kpi-label">एकूण विक्री (बिले: {{ report().totalBillsCount }})</span>
+      <div class="kpi-value">{{ formatCurrency(report().totalSalesRevenue) }}</div>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">एकूण खरेदी (नोंदी: {{ report().totalPurchasesCount }})</span>
+      <div class="kpi-value">{{ formatCurrency(report().totalPurchaseCost) }}</div>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">अंदाजे नफा / तूट</span>
+      <div class="kpi-value" [class.negative]="report().estimatedGrossProfit < 0">
+        {{ formatCurrency(report().estimatedGrossProfit) }}
+      </div>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">बाकी बिल रक्कम</span>
+      <div class="kpi-value">{{ formatCurrency(report().pendingBillsAmount) }}</div>
+    </article>
+  </section>
+
+  <section class="panels-grid">
+    <article class="panel">
+      <div class="panel-header">
+        <h2>सर्वाधिक विक्री झालेली उत्पादने</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>उत्पादन</th>
+              <th>विकलेले नग</th>
+              <th>एकूण विक्री</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of report().topSellingProducts; track item.productId) {
+              <tr>
+                <td class="strong">{{ item.productName }}</td>
+                <td class="mono">{{ item.quantitySold }} नग</td>
+                <td class="strong">{{ formatCurrency(item.revenue) }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" class="empty-state">अद्याप कोणतीही विक्री नोंदवलेली नाही.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <h2>श्रेणीनुसार साठा मूल्य</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>श्रेणी</th>
+              <th>उत्पादने</th>
+              <th>एकूण नग</th>
+              <th>साठा मूल्य</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cat of report().categoryBreakdown; track cat.category) {
+              <tr>
+                <td class="strong">{{ cat.category }}</td>
+                <td class="mono">{{ cat.productCount }}</td>
+                <td class="mono">{{ cat.totalStock }} नग</td>
+                <td class="strong">{{ formatCurrency(cat.stockValue) }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="empty-state">कोणतीही श्रेणी उपलब्ध नाही.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+</div>

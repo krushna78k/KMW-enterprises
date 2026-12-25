@@ -1,0 +1,106 @@
+@if (currentUser(); as user) {
+  <div class="app-shell">
+    <app-sidebar />
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="store-pill">श्री वस्त्रालय</span>
+          <span class="topbar-divider" aria-hidden="true">•</span>
+          <span class="topbar-caption">वस्त्र व्यवसाय व साठा व्यवस्थापन</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="user-menu-wrap">
+            <button
+              type="button"
+              class="user-chip"
+              (click)="toggleUserMenu()"
+              [attr.aria-expanded]="isUserMenuOpen()"
+              aria-label="प्रशासक खाते मेनू"
+            >
+              <span class="avatar" aria-hidden="true">प्र</span>
+              <div class="user-meta">
+                <span class="user-name">{{ user.role === 'Admin' ? 'प्रशासक' : 'मॅनेजर' }}</span>
+                <span class="user-role">{{ user.username }} • Store Owner</span>
+              </div>
+              <span class="chevron" aria-hidden="true">▾</span>
+            </button>
+
+            @if (isUserMenuOpen()) {
+              <div class="user-dropdown" role="menu">
+                <div class="dropdown-info">
+                  <strong>{{ user.displayName }}</strong>
+                  <span>युजर: {{ user.username }}</span>
+                </div>
+                <button type="button" class="dropdown-item danger" (click)="logout()" role="menuitem">
+                  लॉगआउट (Logout)
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+} @else {
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="/shree-logo.png" alt="KMW लोगो" width="48" height="48" class="login-logo" />
+        <div>
+          <h1>श्री वस्त्रालय • KMW</h1>
+          <p>प्रशासन लॉगिन (Store Owner / Manager)</p>
+        </div>
+      </div>
+
+      <form (ngSubmit)="submitLogin()" class="modal-form">
+        @if (loginError()) {
+          <div class="error-banner" role="alert">
+            <span>{{ loginError() }}</span>
+          </div>
+        }
+
+        <label>
+          <span>भूमिका (Role)</span>
+          <select
+            name="loginRole"
+            [ngModel]="loginRole()"
+            (ngModelChange)="onLoginRoleChange($event)"
+          >
+            <option value="Admin">प्रशासन (Admin)</option>
+            <option value="Manager">मॅनेजर (Manager)</option>
+          </select>
+        </label>
+
+        <label>
+          <span>युजरनेम (Username) *</span>
+          <input type="text" name="loginUsername" [(ngModel)]="loginUsername" required />
+        </label>
+
+        <label>
+          <span>पासवर्ड (Password) *</span>
+          <input
+            type="password"
+            name="loginPassword"
+            [(ngModel)]="loginPassword"
+            [placeholder]="loginRole() === 'Admin' ? 'Default: admin123' : 'Default: manager123'"
+            required
+          />
+        </label>
+
+        <div class="login-hint">
+          Default {{ loginRole() }}: <strong>{{ loginRole() === 'Admin' ? 'admin / admin123' : 'manager / manager123' }}</strong>
+        </div>
+
+        <button type="submit" class="btn-primary full-width" [disabled]="isLoggingIn()">
+          {{ isLoggingIn() ? 'लॉगिन होत आहे...' : 'लॉगिन करा' }}
+        </button>
+      </form>
+    </div>
+  </div>
+}

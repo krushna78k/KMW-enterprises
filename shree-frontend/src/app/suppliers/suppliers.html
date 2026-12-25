@@ -1,0 +1,163 @@
+<div class="suppliers-page">
+  <header class="page-header">
+    <div>
+      <h1>पुरवठादार व्यवस्थापन</h1>
+      <p>पुरवठादारांची माहिती, GST क्रमांक आणि एकूण खरेदी व्यवहार पहा.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-secondary" (click)="loadSuppliers()" [disabled]="isLoading()">
+        {{ isLoading() ? 'लोड होत आहे...' : 'रीफ्रेश' }}
+      </button>
+      <button type="button" class="btn-primary" (click)="openAddModal()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="M12 5v14" />
+        </svg>
+        <span>नवीन पुरवठादार जोडा</span>
+      </button>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="loadSuppliers()">पुन्हा प्रयत्न करा</button>
+    </div>
+  }
+
+  <section class="kpi-grid" aria-label="पुरवठादार आकडेवारी">
+    <article class="kpi-card">
+      <span class="kpi-label">एकूण पुरवठादार</span>
+      <div class="kpi-value">{{ suppliers().length }}</div>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">एकूण खरेदी रक्कम</span>
+      <div class="kpi-value">{{ formatCurrency(totalPurchaseSpend()) }}</div>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">एकूण पुरवलेले नग</span>
+      <div class="kpi-value">{{ totalUnitsSupplied() }} नग</div>
+    </article>
+  </section>
+
+  <section class="toolbar" aria-label="पुरवठादार शोध">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        placeholder="पुरवठादाराचे नाव, मोबाईल, पत्ता किंवा GST शोधा..."
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+        aria-label="पुरवठादार शोधा"
+      />
+    </div>
+  </section>
+
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>आयडी</th>
+            <th>पुरवठादाराचे नाव</th>
+            <th>मोबाईल</th>
+            <th>पत्ता</th>
+            <th>GST क्र.</th>
+            <th>खरेदी नोंदी</th>
+            <th>एकूण रक्कम</th>
+            <th>कृती</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (isLoading() && suppliers().length === 0) {
+            <tr>
+              <td colspan="8" class="empty-state">डेटा लोड होत आहे...</td>
+            </tr>
+          } @else {
+            @for (s of filteredSuppliers(); track s.supplierId) {
+              <tr>
+                <td class="mono">#SUP-{{ s.supplierId }}</td>
+                <td class="strong">{{ s.supplierName }}</td>
+                <td class="mono">{{ s.phoneNumber || '—' }}</td>
+                <td>{{ s.address || '—' }}</td>
+                <td class="mono">{{ s.gstNumber || '—' }}</td>
+                <td class="mono">{{ s.totalPurchases }} ({{ s.totalUnitsSupplied }} नग)</td>
+                <td class="strong">{{ formatCurrency(s.totalPurchaseAmount) }}</td>
+                <td class="row-actions">
+                  <button type="button" class="action-btn" (click)="openEditModal(s)">संपादन</button>
+                  <button type="button" class="action-btn danger" (click)="deleteSupplier(s)">हटवा</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-state">
+                  अद्याप कोणतेही पुरवठादार नोंदवलेले नाहीत.
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (isModalOpen()) {
+    <div class="modal-backdrop" (mousedown)="onBackdropMouseDown($event)">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>{{ editingSupplierId() === null ? 'नवीन पुरवठादार जोडा' : 'पुरवठादार माहिती संपादित करा' }}</h2>
+          <button type="button" class="close-btn" (click)="closeModal()" aria-label="बंद करा">✕</button>
+        </div>
+
+        <form (ngSubmit)="saveSupplier()" class="modal-form">
+          @if (modalError()) {
+            <div class="error-banner" role="alert">
+              <span>{{ modalError() }}</span>
+            </div>
+          }
+
+          <div class="form-row">
+            <label>
+              <span>पुरवठादाराचे नाव *</span>
+              <input type="text" name="supplierName" [(ngModel)]="formData.supplierName" required />
+            </label>
+            <label>
+              <span>मोबाईल क्र.</span>
+              <input type="text" name="phoneNumber" [(ngModel)]="formData.phoneNumber" />
+            </label>
+          </div>
+
+          <label>
+            <span>पत्ता</span>
+            <input type="text" name="address" [(ngModel)]="formData.address" />
+          </label>
+
+          <div class="form-row">
+            <label>
+              <span>GST क्रमांक</span>
+              <input type="text" name="gstNumber" [(ngModel)]="formData.gstNumber" placeholder="ऐच्छिक" />
+            </label>
+            <label>
+              <span>टीप</span>
+              <input type="text" name="notes" [(ngModel)]="formData.notes" placeholder="ऐच्छिक" />
+            </label>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeModal()">रद्द करा</button>
+            <button type="submit" class="btn-primary" [disabled]="isSaving()">
+              {{ isSaving() ? 'जतन होत आहे...' : 'जतन करा' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

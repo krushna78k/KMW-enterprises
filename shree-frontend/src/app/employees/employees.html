@@ -1,0 +1,181 @@
+<div class="employees-page">
+  <header class="page-header">
+    <div>
+      <h1>कर्मचारी व्यवस्थापन</h1>
+      <p>दुकानातील कर्मचारी, पद, पगार आणि कामाची स्थिती व्यवस्थापित करा.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-secondary" (click)="loadEmployees()" [disabled]="isLoading()">
+        {{ isLoading() ? 'लोड होत आहे...' : 'रीफ्रेश' }}
+      </button>
+      <button type="button" class="btn-primary" (click)="openAddModal()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="M12 5v14" />
+        </svg>
+        <span>नवीन कर्मचारी जोडा</span>
+      </button>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="loadEmployees()">पुन्हा प्रयत्न करा</button>
+    </div>
+  }
+
+  <section class="kpi-grid" aria-label="कर्मचारी आकडेवारी">
+    <article class="kpi-card">
+      <span class="kpi-label">एकूण कर्मचारी</span>
+      <div class="kpi-value">{{ employees().length }}</div>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">सक्रिय कर्मचारी</span>
+      <div class="kpi-value">{{ activeCount() }}</div>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">मासिक पगार खर्च</span>
+      <div class="kpi-value">{{ formatCurrency(totalMonthlySalary()) }}</div>
+    </article>
+  </section>
+
+  <section class="toolbar" aria-label="कर्मचारी शोध">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        placeholder="कर्मचाऱ्याचे नाव, पद किंवा मोबाईल शोधा..."
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+        aria-label="कर्मचारी शोधा"
+      />
+    </div>
+  </section>
+
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>आयडी</th>
+            <th>कर्मचाऱ्याचे नाव</th>
+            <th>पद</th>
+            <th>मोबाईल</th>
+            <th>पगार</th>
+            <th>रुजू दिनांक</th>
+            <th>स्थिती</th>
+            <th>कृती</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (isLoading() && employees().length === 0) {
+            <tr>
+              <td colspan="8" class="empty-state">डेटा लोड होत आहे...</td>
+            </tr>
+          } @else {
+            @for (emp of filteredEmployees(); track emp.employeeId) {
+              <tr>
+                <td class="mono">#EMP-{{ emp.employeeId }}</td>
+                <td class="strong">{{ emp.employeeName }}</td>
+                <td>{{ emp.role || '—' }}</td>
+                <td class="mono">{{ emp.phoneNumber || '—' }}</td>
+                <td class="strong">{{ formatCurrency(emp.salary) }}</td>
+                <td>{{ formatDate(emp.joiningDate) }}</td>
+                <td>
+                  <span class="status-pill" [class.inactive]="!emp.isActive">
+                    {{ emp.isActive ? 'सक्रिय' : 'निष्क्रिय' }}
+                  </span>
+                </td>
+                <td class="row-actions">
+                  <button type="button" class="action-btn" (click)="openEditModal(emp)">संपादन</button>
+                  <button type="button" class="action-btn danger" (click)="deleteEmployee(emp)">हटवा</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-state">
+                  अद्याप कोणतेही कर्मचारी नोंदवलेले नाहीत.
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (isModalOpen()) {
+    <div class="modal-backdrop" (mousedown)="onBackdropMouseDown($event)">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>{{ editingEmployeeId() === null ? 'नवीन कर्मचारी जोडा' : 'कर्मचारी माहिती संपादित करा' }}</h2>
+          <button type="button" class="close-btn" (click)="closeModal()" aria-label="बंद करा">✕</button>
+        </div>
+
+        <form (ngSubmit)="saveEmployee()" class="modal-form">
+          @if (modalError()) {
+            <div class="error-banner" role="alert">
+              <span>{{ modalError() }}</span>
+            </div>
+          }
+
+          <div class="form-row">
+            <label>
+              <span>कर्मचाऱ्याचे नाव *</span>
+              <input type="text" name="employeeName" [(ngModel)]="formData.employeeName" required />
+            </label>
+            <label>
+              <span>पद (Role)</span>
+              <input type="text" name="role" [(ngModel)]="formData.role" placeholder="उदा. सेल्समन, मॅनेजर" />
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label>
+              <span>मोबाईल क्र.</span>
+              <input type="text" name="phoneNumber" [(ngModel)]="formData.phoneNumber" />
+            </label>
+            <label>
+              <span>मासिक पगार (₹)</span>
+              <input type="number" name="salary" [(ngModel)]="formData.salary" min="0" />
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label>
+              <span>रुजू दिनांक</span>
+              <input type="date" name="joiningDate" [(ngModel)]="formData.joiningDate" />
+            </label>
+            <label>
+              <span>स्थिती</span>
+              <select name="isActive" [(ngModel)]="formData.isActive">
+                <option [ngValue]="true">सक्रिय</option>
+                <option [ngValue]="false">निष्क्रिय</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            <span>टीप</span>
+            <input type="text" name="notes" [(ngModel)]="formData.notes" placeholder="ऐच्छिक" />
+          </label>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeModal()">रद्द करा</button>
+            <button type="submit" class="btn-primary" [disabled]="isSaving()">
+              {{ isSaving() ? 'जतन होत आहे...' : 'जतन करा' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

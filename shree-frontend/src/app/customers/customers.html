@@ -1,0 +1,167 @@
+<div class="customers-page">
+  <header class="page-header">
+    <div>
+      <h1>ग्राहक व्यवस्थापन</h1>
+      <p>नियमित ग्राहकांची माहिती, एकूण बिले आणि बाकी रक्कम पहा.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-secondary" (click)="loadCustomers()" [disabled]="isLoading()">
+        {{ isLoading() ? 'लोड होत आहे...' : 'रीफ्रेश' }}
+      </button>
+      <button type="button" class="btn-primary" (click)="openAddModal()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="M12 5v14" />
+        </svg>
+        <span>नवीन ग्राहक जोडा</span>
+      </button>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="loadCustomers()">पुन्हा प्रयत्न करा</button>
+    </div>
+  }
+
+  <section class="kpi-grid" aria-label="ग्राहक आकडेवारी">
+    <article class="kpi-card">
+      <span class="kpi-label">एकूण ग्राहक</span>
+      <div class="kpi-value">{{ customers().length }}</div>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">एकूण ग्राहक खरेदी</span>
+      <div class="kpi-value">{{ formatCurrency(totalCustomerSpend()) }}</div>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">एकूण बाकी रक्कम</span>
+      <div class="kpi-value">{{ formatCurrency(totalPendingAmount()) }}</div>
+    </article>
+  </section>
+
+  <section class="toolbar" aria-label="ग्राहक शोध">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        placeholder="ग्राहकाचे नाव, मोबाईल किंवा पत्ता शोधा..."
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+        aria-label="ग्राहक शोधा"
+      />
+    </div>
+  </section>
+
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>आयडी</th>
+            <th>ग्राहकाचे नाव</th>
+            <th>मोबाईल</th>
+            <th>पत्ता</th>
+            <th>एकूण बिले</th>
+            <th>एकूण खरेदी</th>
+            <th>बाकी रक्कम</th>
+            <th>कृती</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (isLoading() && customers().length === 0) {
+            <tr>
+              <td colspan="8" class="empty-state">डेटा लोड होत आहे...</td>
+            </tr>
+          } @else {
+            @for (c of filteredCustomers(); track c.customerId) {
+              <tr>
+                <td class="mono">#CST-{{ c.customerId }}</td>
+                <td class="strong">{{ c.customerName }}</td>
+                <td class="mono">{{ c.phoneNumber || '—' }}</td>
+                <td>{{ c.address || '—' }}</td>
+                <td class="mono">{{ c.totalBills }}</td>
+                <td class="strong">{{ formatCurrency(c.totalSpent) }}</td>
+                <td>
+                  <span class="status-pill" [class.pending]="c.pendingAmount > 0">
+                    {{ formatCurrency(c.pendingAmount) }}
+                  </span>
+                </td>
+                <td class="row-actions">
+                  <button type="button" class="action-btn" (click)="openEditModal(c)">संपादन</button>
+                  <button type="button" class="action-btn danger" (click)="deleteCustomer(c)">हटवा</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-state">
+                  अद्याप कोणतेही ग्राहक नोंदवलेले नाहीत.
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (isModalOpen()) {
+    <div class="modal-backdrop" (mousedown)="onBackdropMouseDown($event)">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>{{ editingCustomerId() === null ? 'नवीन ग्राहक जोडा' : 'ग्राहक माहिती संपादित करा' }}</h2>
+          <button type="button" class="close-btn" (click)="closeModal()" aria-label="बंद करा">✕</button>
+        </div>
+
+        <form (ngSubmit)="saveCustomer()" class="modal-form">
+          @if (modalError()) {
+            <div class="error-banner" role="alert">
+              <span>{{ modalError() }}</span>
+            </div>
+          }
+
+          <div class="form-row">
+            <label>
+              <span>ग्राहकाचे नाव *</span>
+              <input type="text" name="customerName" [(ngModel)]="formData.customerName" required />
+            </label>
+            <label>
+              <span>मोबाईल क्र.</span>
+              <input type="text" name="phoneNumber" [(ngModel)]="formData.phoneNumber" />
+            </label>
+          </div>
+
+          <label>
+            <span>पत्ता</span>
+            <input type="text" name="address" [(ngModel)]="formData.address" />
+          </label>
+
+          <div class="form-row">
+            <label>
+              <span>ईमेल</span>
+              <input type="email" name="email" [(ngModel)]="formData.email" />
+            </label>
+            <label>
+              <span>टीप</span>
+              <input type="text" name="notes" [(ngModel)]="formData.notes" />
+            </label>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeModal()">रद्द करा</button>
+            <button type="submit" class="btn-primary" [disabled]="isSaving()">
+              {{ isSaving() ? 'जतन होत आहे...' : 'जतन करा' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>
